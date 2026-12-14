@@ -191,12 +191,11 @@ function activate(context) {
             bubblePanel = undefined;
         });
     }
-    // 1) Create bubble once at startup
-    createOrShowBubble();
-    // 2) Status bar item
+    // Status bar item (the bubble no longer opens on startup;
+    // it is still available via the "Hukm: Open Bubble" command)
     const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
-    // Clicking the status bar will reopen the bubble
-    status.command = 'hukm.openBubble';
+    // Clicking the status bar shows the full quote as a notification
+    status.command = 'hukm.showQuote';
     status.show();
     let currentText = randomItem();
     function update() {

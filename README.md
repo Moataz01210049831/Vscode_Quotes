@@ -1,44 +1,38 @@
 # Arabic Quotes VS Code Extension
 
 This extension displays an Arabic wisdom quote (حكمة) in the VS Code status bar.
-Every 10 seconds the quote changes automatically with a new color and smooth animation.
-You can also click the status bar to show the full quote in a popup.
+The quote changes automatically with a new color, on an interval you choose (10 seconds by default).
+Click the quote in the status bar to see the full text in a notification.
 
 ## Features
-- The extension load:
+- Choose what to show:
   - `quotes`
   - `azkar`
   - `ayat`
+- Choose how often the quote changes (اختار مدة تغيير الحكمة)
 - Automatic color change every cycle
-- Works on left side of status bar
-- Optional popup on click
-- Smooth animated floating bubble
+- Shows on the left side of the status bar
+- Full quote on click
+- Optional animated floating bubble
 
 
 ## How to Use
-Install the extension (VSIX), and it will start automatically.
-Setting available:
+Install the extension, and it starts automatically.
+
+### Settings
 
 | Setting | Description |
 |--------|-------------|
-| `Arabic Quotes` | Choose between `quotes`, `adhkar`, or `ayat` |
+| `hukmQuotes.mode` | Choose between `quotes`, `azkar`, or `ayat` |
+| `hukmQuotes.intervalSeconds` | How often the quote changes, in seconds (minimum 3, default 10) |
 
-| Action                     | Result        |
-| -------------------------- | ------------- |
-| Close bubble tab           | Only hides it |
-| Run `Hukm: Open Bubble`    | Restores it   |
-| Click the status bar quote | Reopens it    |
-| Add keyboard shortcut      | Quick access  |
+### Commands (Ctrl + Shift + P)
 
-
-
-Press Ctrl + Shift + P
-
-Type: Hukm: Open Bubble
-
-Press Enter
-
-This will reopen the floating quotes window.
+| Command | Result |
+| ------- | ------ |
+| `Hukm: Set Change Interval` | Pick how often the quote changes (10 sec, 30 sec, 1 min, 5 min, 15 min, 1 hour, or a custom value) |
+| `Hukm: Show Quote` | Show the full current quote (same as clicking the status bar) |
+| `Hukm: Open Bubble` | Open the floating quote bubble |
 
 
 ## Author
