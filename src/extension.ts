@@ -244,8 +244,84 @@ export function activate(context: vscode.ExtensionContext) {
     }
   );
 
-  const INTERVAL = 10 * 1000;
-  const timer = setInterval(update, INTERVAL);
+  // ---- User-configurable timer ----
+  const MIN_SECONDS = 3;
+  let timer: ReturnType<typeof setInterval> | undefined;
+
+  function getIntervalMs(): number {
+    const seconds = vscode.workspace
+      .getConfiguration()
+      .get<number>('hukmQuotes.intervalSeconds', 10);
+    const safe = Number.isFinite(seconds) ? Math.max(MIN_SECONDS, seconds) : 10;
+    return safe * 1000;
+  }
+
+  function startTimer() {
+    if (timer) {
+      clearInterval(timer);
+    }
+    timer = setInterval(update, getIntervalMs());
+  }
+
+  // Command: let the user pick how often the quote changes
+  const setIntervalCmd = vscode.commands.registerCommand(
+    'hukm.setInterval',
+    async () => {
+      const presets = [
+        { label: '10 ثواني', seconds: 10 },
+        { label: '30 ثانية', seconds: 30 },
+        { label: 'دقيقة', seconds: 60 },
+        { label: '5 دقائق', seconds: 300 },
+        { label: '15 دقيقة', seconds: 900 },
+        { label: 'ساعة', seconds: 3600 },
+        { label: 'وقت مخصص...', seconds: -1 }
+      ];
+
+      const picked = await vscode.window.showQuickPick(presets, {
+        placeHolder: 'اختر مدة تغيير الحكمة'
+      });
+      if (!picked) {
+        return;
+      }
+
+      let seconds = picked.seconds;
+      if (seconds === -1) {
+        const input = await vscode.window.showInputBox({
+          prompt: 'اكتب المدة بالثواني',
+          value: String(getIntervalMs() / 1000),
+          validateInput: (v) => {
+            const n = Number(v);
+            return Number.isFinite(n) && n >= MIN_SECONDS
+              ? undefined
+              : `من فضلك اكتب رقم أكبر من أو يساوي ${MIN_SECONDS}`;
+          }
+        });
+        if (!input) {
+          return;
+        }
+        seconds = Number(input);
+      }
+
+      await vscode.workspace
+        .getConfiguration()
+        .update('hukmQuotes.intervalSeconds', seconds, vscode.ConfigurationTarget.Global);
+
+      vscode.window.showInformationMessage(`تم ضبط مدة التغيير على ${seconds} ثانية`);
+    }
+  );
+
+  // Restart timer / reload data when settings change
+  const configListener = vscode.workspace.onDidChangeConfiguration((e) => {
+    if (e.affectsConfiguration('hukmQuotes.intervalSeconds')) {
+      startTimer();
+    }
+    if (e.affectsConfiguration('hukmQuotes.mode')) {
+      loadData(context);
+      update();
+    }
+  });
+
+  startTimer();
 
   // initial update
   update();
@@ -253,10 +329,14 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     showQuoteCmd,
     openBubbleCmd,
+    setIntervalCmd,
+    configListener,
     status,
     {
       dispose() {
-        clearInterval(timer);
+        if (timer) {
+          clearInterval(timer);
+        }
       }
     }
   );

@@ -29,6 +29,10 @@
     {
       "command": "hukm.openBubble",
       "title": "Hukm: Open Bubble"
+    },
+    {
+      "command": "hukm.setInterval",
+      "title": "Hukm: Set Change Interval"
     }
   ],
    "views": {
@@ -43,7 +47,13 @@
       "default": "quotes",
       "enum": ["quotes", "azkar", "ayat"],
       "description": "Select whether to display quotes, adhkar, or Quran ayat."
-}
+},
+      "hukmQuotes.intervalSeconds": {
+        "type": "number",
+        "default": 10,
+        "minimum": 3,
+        "description": "How often (in seconds) the quote changes. / مدة تغيير الحكمة بالثواني"
+      }
     }
   }
   },
